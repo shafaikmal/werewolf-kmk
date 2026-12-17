@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Werewolf Online</title>
+  <!-- Google Fonts: Distressed Title + Medieval Serif + Clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=Rubik+Dirt&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-lobby">
+
+  <!-- LAYER BACKGROUND DINAMIS (CROSSFADE LOBBY / PAGI / MALAM) -->
+  <div class="scene-bg-wrap" aria-hidden="true">
+    <div class="scene-bg scene-bg-lobby"></div>
+    <div class="scene-bg scene-bg-day"></div>
+    <div class="scene-bg scene-bg-night"></div>
+    <div class="scene-atmosphere"></div>
+    <div class="scene-particles"></div>
+  </div>
+
+  <!-- OVERLAY ANIMASI TRANSISI JUDUL FASE -->
+  <div id="phase-transition-overlay" class="phase-splash hidden" aria-hidden="true">
+    <div class="phase-splash-inner">
+      <div id="splash-icon" class="splash-icon">🌙</div>
+      <h2 id="splash-title" class="splash-title">MALAM HARI KE-1</h2>
+      <p id="splash-sub" class="splash-sub">Semua warga tertidur...</p>
+    </div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- TOP BAR (Muncul saat sudah di dalam Room) -->
+    <header id="top-bar" class="top-bar hidden">
+      <div class="room-badge-group">
+        <span class="room-label">ROOM:</span>
+        <strong id="display-room-code">----</strong>
+        <button id="btn-copy-code" class="btn-icon" title="Salin Kode">📋</button>
+        <button id="btn-copy-link" class="btn-icon" title="Salin Link Undangan">🔗</button>
+      </div>
+      <div class="top-actions">
+        <button id="btn-open-roles-modal" class="btn btn-secondary btn-sm">📜 Info Role</button>
+        <button id="btn-leave-room" class="btn btn-danger-outline btn-sm">Keluar</button>
+      </div>
+    </header>
+
+    <!-- 1. HALAMAN UTAMA (HOME - GAYA POSTER LOBBY) -->
+    <section id="view-home" class="home-stage">
+      <div class="hero-title-wrap">
+        <h1 class="hero-title">
+          <span class="hero-word-1">WEREWOLF</span>
+          <span class="hero-word-2">ONLINE</span>
+        </h1>
+        <p class="hero-tagline">Malam mencekam di desa tongkrongan</p>
+      </div>
+
+      <div class="home-actions-stack">
+        <div class="sketch-panel sketch-name-box">
+          <label for="input-name">Nama Panggilanmu</label>
+          <input type="text" id="input-name" placeholder="Ketik namamu..." maxlength="16" autocomplete="off" />
+        </div>
+
+        <button id="btn-create-room" class="sketch-btn sketch-btn-create">
+          Make a room
+        </button>
+
+        <div class="sketch-panel sketch-join-box">
+          <div class="join-row">
+            <input type="text" id="input-room-code" placeholder="KODE ROOM" maxlength="6" autocomplete="off" />
+            <button id="btn-join-room" class="sketch-btn-inline">Join</button>
+          </div>
+        </div>
+
+        <p id="home-error" class="error-text home-error-pill hidden"></p>
+      </div>
+    </section>
+
+    <!-- 2. HALAMAN LOBBY -->
+    <section id="view-lobby" class="hidden">
+      <div class="card">
+        <div class="section-header">
+          <h2>👥 Daftar Pemain (<span id="lobby-player-count">0</span>)</h2>
+          <span id="lobby-active-count" class="badge badge-info">0 Pemain Aktif</span>
+        </div>
+        <ul id="lobby-player-list" class="player-list"></ul>
+
+        <!-- Tombol Tambah Bot (Khusus Host) -->
+        <div id="host-bot-bar" class="hidden" style="margin-top: 12px;">
+          <button id="btn-add-bot" class="btn btn-secondary btn-full">🤖 + Tambah Bot</button>
+        </div>
+      </div>
+
+      <!-- Panel Pengaturan Khusus Host -->
+      <div id="host-lobby-panel" class="card hidden">
+        <h2>⚙️ Pengaturan Host</h2>
+
+        <!-- Host Ikut Main / Spectator -->
+        <div class="setting-row toggle-row">
+          <div>
+            <strong>Mode Spectator (God View)</strong>
+            <p class="hint">Aktifkan jika Host hanya memantau & melihat semua peran (netral).</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-host-spectator" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <hr class="sep" />
+
+        <!-- Pengaturan Timer / Manual -->
+        <div class="form-group">
+          <label for="select-timer-mode">Mode Waktu Permainan</label>
+          <select id="select-timer-mode">
+            <option value="timer">Otomatis (Pakai Timer Hitung Mundur)</option>
+            <option value="manual">Manual (Host klik Lanjut kapan saja)</option>
+          </select>
+        </div>
+
+        <div id="timer-inputs-box" class="timer-grid">
+          <div class="form-group">
+            <label for="input-night-time">Aksi Malam (dtk)</label>
+            <input type="number" id="input-night-time" min="15" max="300" value="45" />
+          </div>
+          <div class="form-group">
+            <label for="input-discuss-time">Diskusi (dtk)</label>
+            <input type="number" id="input-discuss-time" min="15" max="600" value="120" />
+          </div>
+          <div class="form-group">
+            <label for="input-vote-time">Voting (dtk)</label>
+            <input type="number" id="input-vote-time" min="15" max="300" value="45" />
+          </div>
+        </div>
+
+        <hr class="sep" />
+
+        <!-- Pengaturan Role Manual -->
+        <div class="section-header">
+          <h3>🎭 Pilih Peran (Role)</h3>
+          <span id="role-count-summary" class="badge">0 / 0</span>
+        </div>
+
+        <div id="role-config-list" class="role-config-list"></div>
+
+        <p id="lobby-error" class="error-text hidden"></p>
+        <button id="btn-start-game" class="btn btn-primary btn-full">🚀 Mulai Permainan</button>
+      </div>
+
+      <!-- Pesan Menunggu untuk Non-Host -->
+      <div id="guest-lobby-wait" class="card text-center hidden">
+        <p class="hint">⏳ Menunggu Host mengatur peran dan memulai permainan...</p>
+      </div>
+    </section>
+
+    <!-- 3. HALAMAN PERMAINAN (GAME) -->
+    <section id="view-game" class="hidden">
+
+      <!-- Banner Fase & Timer -->
+      <div id="phase-banner" class="card phase-banner">
+        <div class="phase-info">
+          <h2 id="phase-title">Malam Hari ke-1</h2>
+          <p id="phase-subtitle" class="hint">Semua warga tertidur...</p>
+        </div>
+        <div id="timer-box" class="timer-box">
+          <span id="timer-display">00:45</span>
+        </div>
+      </div>
+
+      <!-- Papan Informasi Progres Aksi Malam -->
+      <div id="night-progress-box" class="card night-progress-box hidden"></div>
+
+      <!-- Kontrol Host saat Bermain -->
+      <div id="host-game-controls" class="card host-controls hidden">
+        <div class="host-controls-top">
+          <span class="host-ctrl-label">👑 Kontrol Host:</span>
+          <div class="host-ctrl-buttons">
+            <button id="btn-host-pause" class="btn btn-warning btn-sm">⏸️ Pause</button>
+            <button id="btn-host-skip" class="btn btn-emerald btn-sm">⏭️ Lanjut / Sudahi Fase</button>
+          </div>
+        </div>
+        <div id="host-skip-warning" class="host-skip-warning hidden"></div>
+      </div>
+
+      <!-- Banner Pengumuman Ringkas -->
+      <div id="announcement-box" class="card announcement-box hidden">
+        <div class="announcement-inline">
+          <p id="announcement-text"></p>
+          <button id="btn-expand-announcement" class="btn btn-secondary btn-sm" title="Perbesar Berita">🔍 Perbesar</button>
+        </div>
+      </div>
+
+      <!-- Kartu Peran Pribadi -->
+      <div id="my-role-card-wrapper" class="card role-card-wrapper">
+        <div class="section-header">
+          <span>🃏 Kartu Peranmu</span>
+          <span id="my-status-badge" class="badge badge-alive">Hidup</span>
+        </div>
+
+        <div id="btn-toggle-role-card" class="role-secret-box">
+          <div id="my-role-hidden" class="role-hidden-state">
+            <span>🔒 Ketuk di sini untuk melihat peranmu</span>
+            <small>(Pastikan teman sebelah tidak mengintip)</small>
+          </div>
+          <div id="my-role-revealed" class="role-revealed-state hidden">
+            <div class="role-header-line">
+              <strong id="my-role-name">-</strong>
+              <span id="my-role-team" class="badge">-</span>
+            </div>
+            <p id="my-role-desc" class="role-desc-text">-</p>
+            <div id="my-extra-info" class="extra-info-box hidden"></div>
+            <small class="tap-hide-hint">Ketuk lagi untuk menyembunyikan</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Aksi Dinamis -->
+      <div id="action-panel" class="card"></div>
+
+      <!-- Panel Spectator God View -->
+      <div id="spectator-panel" class="card spectator-card hidden">
+        <h3>👁️ Panel Spectator (God View)</h3>
+        <div id="spectator-content"></div>
+      </div>
+
+      <!-- Daftar Status Semua Pemain -->
+      <div class="card">
+        <h3>👥 Status Warga Desa</h3>
+        <ul id="game-players-list" class="player-list"></ul>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL INFO ROLE DI ROOM -->
+  <div id="modal-roles" class="modal-overlay hidden">
+    <div class="modal-content card">
+      <div class="section-header">
+        <h2>📜 Daftar Role di Room Ini</h2>
+        <button id="btn-close-roles-modal" class="btn-icon">✖️</button>
+      </div>
+      <div id="modal-roles-body" class="modal-roles-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP BESAR BERITA / NOTIFIKASI -->
+  <div id="modal-announcement" class="modal-overlay hidden">
+    <div class="modal-content modal-announcement-card card">
+      <div id="modal-ann-icon" class="ann-big-icon">☀️</div>
+      <h2 id="modal-ann-title" class="ann-big-title">Berita Pagi</h2>
+      <p id="modal-ann-text" class="ann-big-text"></p>
+      <button id="btn-close-ann-modal" class="btn btn-primary btn-full btn-lg">OK, Mengerti</button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
